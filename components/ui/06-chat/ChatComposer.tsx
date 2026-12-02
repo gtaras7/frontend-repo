@@ -1,7 +1,12 @@
-import { Plus, Send } from "lucide-react";
+"use client";
 
+import { CircleAlert, Plus, Send } from "lucide-react";
+import { useId } from "react";
+
+import { focusVisibleRule } from "@/components/ui/focus-visible";
 import {
   colors,
+  opacity,
   px,
   radius,
   shadowCss,
@@ -11,8 +16,9 @@ import {
 } from "@/design-tokens/tokens";
 
 /**
- * Figma disclaimer treatment follows interim decision #50; design owns the final treatment.
+ * Figma `RAG Chat Composer` (`842:250`) extending `Chat Composer` (`243:35`).
  * The disclaimer is a safety boundary and must render whenever the composer renders.
+ * Stop remains keyboard-reachable while the input is locked during a pending turn.
  */
 export interface ComposerSuggestion {
   id: string;
@@ -25,7 +31,7 @@ export interface ChatComposerProps {
   onSubmit: (value: string) => void;
   /** Placeholder, e.g. "Message CardioGuard…". i18n string. */
   placeholder: string;
-  /** Mandatory safety line under the input. i18n string. */
+  /** Mandatory safety line pinned below the input. i18n or backend string. */
   disclaimer: React.ReactNode;
   suggestions?: readonly ComposerSuggestion[];
   onSuggestionClick?: (id: string) => void;
@@ -38,10 +44,29 @@ export interface ChatComposerProps {
   attachLabel?: string;
   /** Accessible name for the send button. i18n string. */
   sendLabel: string;
+  /** Locks input while a turn is in flight and exposes the separate Stop button. */
+  isPending?: boolean;
+  /** Handler invoked when the user activates Stop during a pending turn. */
+  onStop?: () => void;
+  /** Visible label for the Stop button. i18n string. */
+  stopLabel?: string;
+  /** Accessible name for the Stop button. Falls back to `stopLabel`. */
+  stopAriaLabel?: string;
+  /** Inline validation message shown below the input bar (`role="alert"`). */
+  errorMessage?: string | null;
+  /** Optional hook when submission is attempted with blank/whitespace-only input. */
+  onEmptySubmit?: () => void;
+  /** Ref forwarded to the textarea (e.g. to focus after selecting a starter prompt). */
+  textareaRef?: React.Ref<HTMLTextAreaElement>;
   disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
+
+const COMPOSER_FOCUS_CSS = [
+  focusVisibleRule(".cg-composer-btn:focus-visible"),
+  focusVisibleRule(".cg-composer-textarea:focus-visible"),
+].join("\n");
 
 export function ChatComposer({
   value,
@@ -54,100 +79,164 @@ export function ChatComposer({
   onAttach,
   attachLabel,
   sendLabel,
+  isPending = false,
+  onStop,
+  stopLabel,
+  stopAriaLabel,
+  errorMessage,
+  onEmptySubmit,
+  textareaRef,
   disabled = false,
   className,
   style,
 }: ChatComposerProps) {
-  const canSend = !disabled && value.trim().length > 0;
+  const errorId = useId();
+  const isLocked = disabled || isPending;
+  const hasContent = value.trim().length > 0;
+  const canSend = !isLocked && hasContent;
+  const hasError = typeof errorMessage === "string" && errorMessage.trim().length > 0;
   const showAttach = onAttach !== undefined && attachLabel !== undefined;
   const showSuggestions = onSuggestionClick !== undefined && suggestions.length > 0;
+  const showStop = isPending && onStop !== undefined && stopLabel !== undefined;
+
+  function handleFormSubmit() {
+    if (isLocked) return;
+    if (!hasContent) {
+      onEmptySubmit?.();
+      return;
+    }
+    onSubmit(value);
+  }
 
   return (
-    <form
-      className={className}
-      style={{ ...styles.root, ...style }}
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (canSend) onSubmit(value);
-      }}
-    >
-      {showSuggestions && (
-        <div style={styles.suggestions}>
-          {suggestions.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => {
-                onSuggestionClick(s.id);
-              }}
-              disabled={disabled}
-              style={{
-                ...styles.suggestion,
-                cursor: disabled ? "not-allowed" : "pointer",
-              }}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      )}
+    <>
+      <style href="cardioguard-chat-composer" precedence="components">
+        {COMPOSER_FOCUS_CSS}
+      </style>
+      <form
+        className={className}
+        style={{ ...styles.root, ...style }}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleFormSubmit();
+        }}
+      >
+        {showSuggestions && (
+          <div style={styles.suggestions}>
+            {suggestions.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className="cg-composer-btn"
+                onClick={() => {
+                  onSuggestionClick(s.id);
+                }}
+                disabled={isLocked}
+                style={{
+                  ...styles.suggestion,
+                  cursor: isLocked ? "not-allowed" : "pointer",
+                  opacity: isLocked ? opacity.disabled : 1,
+                }}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+        )}
 
-      <div style={styles.inputBar}>
-        {showAttach ? (
-          <button
-            type="button"
-            aria-label={attachLabel}
-            disabled={disabled}
-            onClick={onAttach}
-            style={{
-              ...styles.attach,
-              cursor: disabled ? "not-allowed" : "pointer",
-            }}
-          >
-            <Plus size={20} aria-hidden="true" />
-          </button>
-        ) : null}
-
-        <textarea
-          aria-label={placeholder}
-          value={value}
-          disabled={disabled}
-          rows={1}
-          onChange={(event) => {
-            onValueChange(event.target.value);
-          }}
-          onKeyDown={(event) => {
-            if (
-              event.key === "Enter" &&
-              !event.shiftKey &&
-              !event.nativeEvent.isComposing &&
-              canSend
-            ) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-          placeholder={placeholder}
-          style={styles.textarea}
-        />
-
-        <button
-          type="submit"
-          aria-label={sendLabel}
-          disabled={!canSend}
+        <div
           style={{
-            ...styles.send,
-            backgroundColor: canSend ? colors.primary : colors.grey200,
-            color: canSend ? colors.baseWhite : colors.grey400,
-            cursor: canSend ? "pointer" : "not-allowed",
+            ...styles.inputBar,
+            backgroundColor: isPending ? colors.surfacePage : colors.surfaceCard,
+            border: hasError
+              ? `1.5px solid ${colors.status.danger}`
+              : `1px solid ${colors.borderDefault}`,
           }}
         >
-          <Send size={18} aria-hidden="true" />
-        </button>
-      </div>
+          {showAttach ? (
+            <button
+              type="button"
+              className="cg-composer-btn"
+              aria-label={attachLabel}
+              disabled={isLocked}
+              onClick={onAttach}
+              style={{
+                ...styles.attach,
+                cursor: isLocked ? "not-allowed" : "pointer",
+                opacity: isLocked ? opacity.disabled : 1,
+              }}
+            >
+              <Plus size={20} aria-hidden="true" />
+            </button>
+          ) : null}
 
-      <p style={styles.disclaimer}>{disclaimer}</p>
-    </form>
+          <textarea
+            ref={textareaRef}
+            className="cg-composer-textarea"
+            aria-label={placeholder}
+            aria-invalid={hasError ? true : undefined}
+            aria-describedby={hasError ? errorId : undefined}
+            value={value}
+            disabled={isLocked}
+            rows={1}
+            onChange={(event) => {
+              onValueChange(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                handleFormSubmit();
+              }
+            }}
+            placeholder={placeholder}
+            style={{
+              ...styles.textarea,
+              color: isPending ? colors.textTertiary : colors.textPrimary,
+              opacity: isPending ? 0.7 : 1,
+            }}
+          />
+
+          {showStop ? (
+            <button
+              type="button"
+              className="cg-composer-btn"
+              aria-label={stopAriaLabel ?? stopLabel}
+              onClick={onStop}
+              style={styles.stop}
+            >
+              <span aria-hidden="true" style={styles.stopSquare} />
+              <span>{stopLabel}</span>
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="cg-composer-btn"
+              aria-label={sendLabel}
+              disabled={isLocked || (!hasContent && onEmptySubmit === undefined)}
+              style={{
+                ...styles.send,
+                backgroundColor: canSend ? colors.primary : colors.grey200,
+                color: canSend ? colors.baseWhite : colors.grey400,
+                cursor:
+                  canSend || (!isLocked && onEmptySubmit !== undefined) ? "pointer" : "not-allowed",
+              }}
+            >
+              <Send size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {hasError ? (
+          <p id={errorId} role="alert" aria-live="polite" style={styles.errorRow}>
+            <CircleAlert size={14} aria-hidden="true" style={styles.errorIcon} />
+            <span>{errorMessage}</span>
+          </p>
+        ) : null}
+
+        <p style={styles.disclaimer}>{disclaimer}</p>
+      </form>
+    </>
   );
 }
 
@@ -155,9 +244,9 @@ const styles = {
   root: {
     display: "flex",
     flexDirection: "column",
-    alignItems: "center",
+    alignItems: "stretch",
     justifyContent: "flex-end",
-    gap: px(spacing[2.5]),
+    gap: px(spacing[2]),
     width: "100%",
   },
   suggestions: {
@@ -197,15 +286,34 @@ const styles = {
     border: "0",
     borderRadius: radius.md,
   },
+  stop: {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: px(spacing[1.5]),
+    padding: `${px(spacing[2])} ${px(14)} ${px(spacing[2])} ${px(spacing[3])}`,
+    flexShrink: 0,
+    border: "0",
+    borderRadius: radius.md,
+    backgroundColor: colors.neutralDark,
+    color: colors.baseWhite,
+    cursor: "pointer",
+    ...typography.textSmSemibold,
+  },
+  stopSquare: {
+    display: "inline-block",
+    width: 10,
+    height: 10,
+    borderRadius: 2,
+    backgroundColor: colors.baseWhite,
+  },
   inputBar: {
     display: "flex",
-    alignItems: "flex-start",
+    alignItems: "center",
     gap: px(spacing[2.5]),
     width: "100%",
-    padding: px(spacing[2]),
+    padding: `${px(spacing[2])} ${px(spacing[2])} ${px(spacing[2])} ${px(14)}`,
     borderRadius: radius.lg,
-    backgroundColor: colors.surfaceCard,
-    border: `1px solid ${colors.borderDefault}`,
     boxShadow: shadowCss(shadows.sm),
   },
   textarea: {
@@ -215,14 +323,24 @@ const styles = {
     border: "0",
     backgroundColor: "transparent",
     padding: 0,
-    marginTop: px(2),
-    color: colors.textPrimary,
     ...typography.textMd,
+  },
+  errorRow: {
+    margin: 0,
+    paddingLeft: px(spacing[1]),
+    display: "flex",
+    alignItems: "center",
+    gap: px(spacing[1.5]),
+    color: colors.status.danger,
+    ...typography.textXs,
+  },
+  errorIcon: {
+    flexShrink: 0,
   },
   disclaimer: {
     margin: 0,
     alignSelf: "flex-start",
-    ...typography.textSm,
-    color: colors.textSecondary,
+    ...typography.textXs,
+    color: colors.textTertiary,
   },
 } satisfies Record<string, React.CSSProperties>;

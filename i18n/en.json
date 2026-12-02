@@ -342,5 +342,70 @@
       "title": "This screen is not built yet",
       "body": "The shell, sidebar and navigation are in place. The screen itself ships in the next slice of this flow."
     }
+  },
+  "chat": {
+    "composer": {
+      "placeholder": "Message CardioGuard…",
+      "send": "Send message",
+      "stop": "Stop",
+      "stopAriaLabel": "Stop generating response",
+      "emptyError": "Please enter a question before sending.",
+      "defaultDisclaimer": "CardioGuard provides educational information, not medical advice. Always consult your cardiologist."
+    },
+    "emptyState": {
+      "title": "Ask about prevention, habits or readings",
+      "subtitle": "CardioGuard answers with evidence-based education. For urgent symptoms, it will interrupt with emergency guidance.",
+      "promptsLabel": "Suggested questions",
+      "prompts": {
+        "cvd": "What is cardiovascular disease and what conditions does it include?",
+        "statins": "How do statins help reduce cardiovascular risk?",
+        "riskFactors": "What are common modifiable risk factors for heart disease?",
+        "afib": "How is atrial fibrillation screened and diagnosed?"
+      }
+    },
+    "thinking": {
+      "generic": "Thinking…",
+      "typingAriaLabel": "CardioGuard is preparing a response",
+      "steps": {
+        "checking request safety": "Checking request safety…",
+        "searching cardiovascular literature": "Searching cardiovascular literature…",
+        "synthesizing evidence": "Synthesizing evidence…",
+        "verifying clinical accuracy": "Verifying clinical accuracy…"
+      }
+    },
+    "thought": {
+      "duration": "Thought for {seconds}s",
+      "stepsHeading": "Observed steps",
+      "toggleLabel": "Toggle observed steps"
+    },
+    "sources": {
+      "heading": "Sources ({count})",
+      "page": "p. {page}",
+      "toggleSnippet": "Toggle excerpt for {filename}",
+      "snippetLabel": "Source excerpt"
+    },
+    "outcomes": {
+      "retry": "Try again",
+      "insufficient_context": {
+        "badge": "Insufficient evidence",
+        "title": "Not enough evidence in medical sources",
+        "fallbackBody": "CardioGuard could not find sufficient clinical guideline evidence to answer this question reliably. Try rephrasing or consult your cardiologist."
+      },
+      "out_of_scope": {
+        "badge": "Out of scope",
+        "title": "Outside cardiovascular prevention scope",
+        "fallbackBody": "CardioGuard focuses specifically on cardiovascular prevention, risk factors, and heart-healthy habits."
+      },
+      "safety_rejected": {
+        "badge": "Safety guardrail",
+        "title": "Unable to fulfill this request",
+        "fallbackBody": "This request cannot be answered by CardioGuard because it asks for individualized dosing, diagnosis, or unsafe medical guidance. Please speak directly with your physician."
+      },
+      "system_warning": {
+        "badge": "System notice",
+        "title": "Unable to complete your response",
+        "fallbackBody": "The clinical verification or answer service was temporarily unavailable. Your question has not been lost."
+      }
+    }
   }
 }
