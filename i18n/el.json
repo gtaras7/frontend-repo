@@ -344,6 +344,12 @@
     }
   },
   "chat": {
+    "transcript": {
+      "label": "Συνομιλία"
+    },
+    "stopped": {
+      "label": "Η απάντηση διακόπηκε"
+    },
     "composer": {
       "placeholder": "Μήνυμα προς το CardioGuard…",
       "send": "Αποστολή μηνύματος",
