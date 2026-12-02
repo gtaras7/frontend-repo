@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
+import { ChatPanel } from "@/components/features/chat/ChatPanel";
 import { AppHeader } from "@/components/features/shell/AppHeader";
-import { ScreenPlaceholder } from "@/components/features/shell/ScreenPlaceholder";
 
 export default async function ChatPage() {
   const t = await getTranslations("shell.screens.chat");
@@ -9,7 +9,7 @@ export default async function ChatPage() {
   return (
     <>
       <AppHeader screen="chat" title={t("title")} subtitle={t("subtitle")} />
-      <ScreenPlaceholder />
+      <ChatPanel />
     </>
   );
 }

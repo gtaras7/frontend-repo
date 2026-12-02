@@ -401,10 +401,24 @@ export function createMockChatTransport(options: MockChatOptions = {}): SendTurn
 
 const defaultMockTransport = createMockChatTransport();
 
+declare global {
+  interface Window {
+    /** Dev/E2E-only transport hook. Ignored whenever `NODE_ENV === "production"`. */
+    __CARDIOGUARD_CHAT_TEST_TRANSPORT__?: SendTurnFn;
+  }
+}
+
 /**
  * Internal mock `sendTurn` implementation matching the transport contract.
  * PR 4 swaps this behind the same interface for the NestJS adapter.
  */
 export function sendTurn(params: SendTurnParams): Promise<AnswerResult> {
+  if (
+    process.env.NODE_ENV !== "production" &&
+    typeof window !== "undefined" &&
+    typeof window.__CARDIOGUARD_CHAT_TEST_TRANSPORT__ === "function"
+  ) {
+    return window.__CARDIOGUARD_CHAT_TEST_TRANSPORT__(params);
+  }
   return defaultMockTransport(params);
 }

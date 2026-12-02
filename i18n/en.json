@@ -344,6 +344,12 @@
     }
   },
   "chat": {
+    "transcript": {
+      "label": "Conversation"
+    },
+    "stopped": {
+      "label": "Response stopped"
+    },
     "composer": {
       "placeholder": "Message CardioGuard…",
       "send": "Send message",
