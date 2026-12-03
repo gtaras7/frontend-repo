@@ -590,6 +590,8 @@ for (const locale of ["en", "el"] as const) {
       await page.getByRole("button", { name: copy.stopLabel }).click();
       await expect(page.getByText(copy.stoppedLabel)).toBeVisible();
       await expect(textarea).toBeEnabled();
+      // Stop must not submit the (now empty) form and raise the empty-input error
+      await expect(page.getByText(copy.emptyError)).toHaveCount(0);
 
       // Late resolution arrives after Stop — MUST be ignored
       await page.evaluate(() => {

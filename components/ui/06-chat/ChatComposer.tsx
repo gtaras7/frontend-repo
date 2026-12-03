@@ -197,8 +197,11 @@ export function ChatComposer({
             }}
           />
 
+          {/* Distinct keys: React must replace the Stop node, not mutate it into the submit
+              button mid-click — otherwise the browser submits the (empty) form on Stop. */}
           {showStop ? (
             <button
+              key="stop"
               type="button"
               className="cg-composer-btn"
               aria-label={stopAriaLabel ?? stopLabel}
@@ -210,6 +213,7 @@ export function ChatComposer({
             </button>
           ) : (
             <button
+              key="send"
               type="submit"
               className="cg-composer-btn"
               aria-label={sendLabel}
