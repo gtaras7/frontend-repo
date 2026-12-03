@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlert, Plus, Send } from "lucide-react";
-import { useId } from "react";
+import { useCallback, useId, useLayoutEffect, useRef } from "react";
 
 import { focusVisibleRule } from "@/components/ui/focus-visible";
 import {
@@ -63,6 +63,14 @@ export interface ChatComposerProps {
   style?: React.CSSProperties;
 }
 
+/**
+ * The textarea grows with its content up to this many lines, then scrolls inside itself.
+ * Not specified in Figma `243:35` (single-line state only) — pending design confirmation.
+ */
+const MAX_VISIBLE_LINES = 6;
+const TEXTAREA_LINE_HEIGHT = typography.textMd.fontSize * typography.textMd.lineHeight;
+const TEXTAREA_MAX_HEIGHT = TEXTAREA_LINE_HEIGHT * MAX_VISIBLE_LINES;
+
 const COMPOSER_FOCUS_CSS = [
   focusVisibleRule(".cg-composer-btn:focus-visible"),
   focusVisibleRule(".cg-composer-textarea:focus-visible"),
@@ -98,6 +106,30 @@ export function ChatComposer({
   const showAttach = onAttach !== undefined && attachLabel !== undefined;
   const showSuggestions = onSuggestionClick !== undefined && suggestions.length > 0;
   const showStop = isPending && onStop !== undefined && stopLabel !== undefined;
+
+  const innerTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const setTextareaRef = useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      innerTextareaRef.current = node;
+      if (typeof textareaRef === "function") {
+        textareaRef(node);
+      } else if (textareaRef) {
+        textareaRef.current = node;
+      }
+    },
+    [textareaRef],
+  );
+
+  // Auto-grow: re-measure on every value change, including programmatic ones
+  // (starter prompt fill, clear after send), and cap at TEXTAREA_MAX_HEIGHT.
+  useLayoutEffect(() => {
+    const textarea = innerTextareaRef.current;
+    if (textarea === null) return;
+    textarea.style.height = "auto";
+    const contentHeight = textarea.scrollHeight;
+    textarea.style.height = px(Math.min(contentHeight, TEXTAREA_MAX_HEIGHT));
+    textarea.style.overflowY = contentHeight > TEXTAREA_MAX_HEIGHT ? "auto" : "hidden";
+  }, [value]);
 
   function handleFormSubmit() {
     if (isLocked) return;
@@ -172,7 +204,7 @@ export function ChatComposer({
           ) : null}
 
           <textarea
-            ref={textareaRef}
+            ref={setTextareaRef}
             className="cg-composer-textarea"
             aria-label={placeholder}
             aria-invalid={hasError ? true : undefined}
@@ -327,6 +359,7 @@ const styles = {
     border: "0",
     backgroundColor: "transparent",
     padding: 0,
+    maxHeight: px(TEXTAREA_MAX_HEIGHT),
     ...typography.textMd,
   },
   errorRow: {
