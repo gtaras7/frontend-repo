@@ -322,10 +322,34 @@ function waitWithAbort(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
+const SCENARIO_SET: ReadonlySet<string> = new Set<string>(MOCK_CHAT_SCENARIOS);
+
+function isMockChatScenario(value: string): value is MockChatScenario {
+  return SCENARIO_SET.has(value);
+}
+
+/**
+ * Dev-only manual QA trigger: a message starting with `#<scenario>` (e.g. `#out_of_scope`)
+ * forces that fixture so every outcome can be checked by hand in the browser.
+ * Ignored when `NODE_ENV === "production"`, like `setMockChatScenarioOverride`.
+ */
+function resolveHashTriggerScenario(normalized: string): MockChatScenario | null {
+  if (process.env.NODE_ENV === "production") {
+    return null;
+  }
+  const match = /^#([a-z_]+)\b/.exec(normalized);
+  const name = match?.[1];
+  return name !== undefined && isMockChatScenario(name) ? name : null;
+}
+
 function resolveDefaultScenario(message: string): MockChatScenario {
   const normalized = message.trim().toLowerCase();
   if (normalized.length === 0) {
     return "empty_input";
+  }
+  const triggered = resolveHashTriggerScenario(normalized);
+  if (triggered !== null) {
+    return triggered;
   }
   if (/^(hi|hello|hey|good morning|γεια|καλημέρα|καλησπέρα)[!.?,\s]*$/i.test(normalized)) {
     return "router_greeting";
