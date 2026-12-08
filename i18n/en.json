@@ -413,5 +413,145 @@
         "fallbackBody": "The clinical verification or answer service was temporarily unavailable. Your question has not been lost."
       }
     }
+  },
+  "health": {
+    "header": {
+      "snapshot": "Your cardiovascular snapshot",
+      "synced": "Synced {when} · Your cardiovascular snapshot"
+    },
+    "attention": {
+      "title": "One reading needs attention",
+      "body": "Your {weekday} evening reading reached {systolic}/{diastolic} mmHg — higher than your weekly average. One spike is common, but keep an eye on it and rest before re-checking."
+    },
+    "insight": {
+      "title": "AI insight",
+      "badge": "Trend",
+      "sourcesLabel": "Sources:",
+      "disclaimer": "Educational insight based on your reported readings. Not a diagnosis."
+    },
+    "vitals": {
+      "title": "Today's vitals",
+      "updated": "Updated {period, select, morning {this morning} afternoon {this afternoon} evening {this evening} other {recently}}",
+      "bloodPressure": {
+        "label": "Blood pressure",
+        "unit": "mmHg",
+        "trend": "{direction, select, lower {{amount} lower than last week} higher {{amount} higher than last week} other {Same as last week}}"
+      },
+      "heartRate": {
+        "label": "Resting heart rate",
+        "unit": "bpm",
+        "trend": {
+          "steady": "Steady",
+          "rising": "Rising",
+          "falling": "Falling"
+        }
+      },
+      "ldl": {
+        "label": "LDL cholesterol",
+        "unit": "mg/dL",
+        "trend": "{direction, select, down {Down {amount} this month} up {Up {amount} this month} other {No change this month}}"
+      },
+      "steps": {
+        "label": "Daily steps",
+        "unit": "steps",
+        "trend": "Goal met {met} of {total} days"
+      }
+    },
+    "bpTrend": {
+      "title": "Blood pressure trend",
+      "rangeLabel": "Time range",
+      "range": {
+        "days7": "7 days",
+        "days30": "30 days"
+      },
+      "subtitle": {
+        "days7": "Morning readings, last 7 days.",
+        "days30": "Morning readings, last 30 days."
+      },
+      "direction": {
+        "down": "Overall trend is down — nice work.",
+        "up": "Overall trend is up — worth keeping an eye on.",
+        "steady": "Overall trend is steady."
+      },
+      "legend": {
+        "systolic": "Systolic",
+        "diastolic": "Diastolic",
+        "target": "Target < {target}"
+      },
+      "summary": "Blood pressure, {range}: systolic from {firstSystolic} to {lastSystolic} mmHg, diastolic from {firstDiastolic} to {lastDiastolic} mmHg. Target systolic below {target} mmHg.",
+      "empty": "No blood pressure readings in this period yet."
+    },
+    "risk": {
+      "title": "Cardiovascular risk",
+      "level": {
+        "low": "Low",
+        "lowModerate": "Low–Moderate",
+        "moderate": "Moderate",
+        "high": "High"
+      },
+      "description": "Estimated 10-year risk based on your blood pressure, cholesterol, age and lifestyle.",
+      "factorsLabel": "Active risk factors",
+      "factors": {
+        "hypertension": "Hypertension",
+        "familyHistory": "Family history",
+        "elevatedLdl": "Elevated LDL",
+        "diabetes": "Diabetes",
+        "smoking": "Smoking",
+        "inactivity": "Physical inactivity"
+      },
+      "noFactors": "No active risk factors reported.",
+      "lastAssessed": "Last assessed {date}",
+      "recalculate": "Recalculate",
+      "gaugeLabel": "Estimated cardiovascular risk, from low to high",
+      "gaugeLabels": {
+        "low": "Low",
+        "moderate": "Moderate",
+        "high": "High"
+      },
+      "unavailable": "Not enough information to estimate your risk yet."
+    },
+    "loading": "Loading your health snapshot…",
+    "error": {
+      "title": "We couldn't load your health data",
+      "body": "Check your connection and try again. Your readings are safe.",
+      "retry": "Try again"
+    },
+    "empty": {
+      "title": "No readings yet",
+      "body": "Once you log your first blood pressure reading, your vitals, trends and risk will appear here."
+    },
+    "logReading": {
+      "button": "Log a reading",
+      "title": "Log a reading",
+      "description": "Blood pressure · enter what your monitor shows",
+      "lastRecorded": "Last recorded",
+      "value": "{systolic} / {diastolic} mmHg",
+      "systolic": {
+        "label": "Systolic (mmHg)",
+        "helper": "The top number"
+      },
+      "diastolic": {
+        "label": "Diastolic (mmHg)",
+        "helper": "The bottom number"
+      },
+      "errors": {
+        "required": "Enter a whole number.",
+        "range": "Enter a value between {min} and {max}.",
+        "order": "Diastolic must be lower than systolic."
+      },
+      "note": "The reading is saved with the current date and time.",
+      "saveError": {
+        "title": "Your reading wasn’t saved",
+        "body": "Nothing was changed. Check your connection and try again."
+      },
+      "cancel": "Cancel",
+      "save": "Save reading",
+      "saving": "Saving…",
+      "toast": {
+        "title": "Reading saved",
+        "message": "{systolic}/{diastolic} mmHg logged just now",
+        "dismiss": "Dismiss notification"
+      }
+    }
   }
 }

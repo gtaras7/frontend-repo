@@ -1,5 +1,6 @@
 export * from "./Badge";
 export * from "./Callout";
+export * from "./Dialog";
 export * from "./EmptyState";
 export * from "./ProgressDots";
 export * from "./ProgressRing";

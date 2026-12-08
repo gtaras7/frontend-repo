@@ -52,12 +52,13 @@ Figma section `567:3293` — 4 components
 | [`OptionRow`](02-forms/OptionRow.tsx) | set 491:372 | radio row; ⚠️ 20px tall in Figma — see its defect note |
 
 ### `03-feedback/` — 03 • Feedback, Status & Progress
-Figma section `567:3306` — 8 components
+Figma section `567:3306` — 9 components
 
 | Component | Figma node | Notes |
 |---|---|---|
 | [`Badge`](03-feedback/Badge.tsx) | set 513:2088 | 5 tones; strong colour on text, -light on background |
 | [`Callout`](03-feedback/Callout.tsx) | set 4:31 | Info/Warning/Danger; Lucide shield/alert glyphs |
+| [`Dialog`](03-feedback/Dialog.tsx) | 539:3017 | native `<dialog>` + showModal (focus trap, Esc, inert page); title, description, icon tile; focus returns to the opener |
 | [`Toast`](03-feedback/Toast.tsx) | 99:9 | accent bar + icon dot + copy + dismiss (role=status, 44px hit area) |
 | [`ProgressRing`](03-feedback/ProgressRing.tsx) | 99:8 | role=progressbar; track grey200 / arc primary, 8px stroke |
 | [`ProgressDots`](03-feedback/ProgressDots.tsx) | set 395:936 | step 1..9; current step is a 24×8 pill |
@@ -66,7 +67,7 @@ Figma section `567:3306` — 8 components
 | [`EmptyState`](03-feedback/EmptyState.tsx) | 101:4 | icon circle + title + body + primary pill action |
 
 ### `04-navigation/` — 04 • Navigation, Lists & Structure
-Figma section `567:3331` — 8 components
+Figma section `567:3331` — 9 components
 
 | Component | Figma node | Notes |
 |---|---|---|
@@ -78,15 +79,17 @@ Figma section `567:3331` — 8 components
 | [`ListRow`](04-navigation/ListRow.tsx) | 458:168 | surface/page card + trailing slot |
 | [`ListItem`](04-navigation/ListItem.tsx) | 458:172 | surface/page card, 14px title |
 | [`LanguageSelector`](04-navigation/LanguageSelector.tsx) | 616:3267 | pill + native select; options in / value out |
+| [`SectionHead`](04-navigation/SectionHead.tsx) | inst. 700:3474 | icon + h2/h3 title + tertiary meta (Health "Today's vitals") |
 
 ### `05-data/` — 05 • Data Display, Metrics & Charts
-Figma section `567:3353` — 5 components
+Figma section `567:3353` — 6 components
 
 | Component | Figma node | Notes |
 |---|---|---|
 | [`MetricCard`](05-data/MetricCard.tsx) | set 196:67 | Success/Warning/Danger accent bar; 26px value (drift #41) |
-| [`RiskGauge`](05-data/RiskGauge.tsx) | 98:4 | 3 segments + needle, role=meter |
-| [`LineChart`](05-data/LineChart.tsx) | 96:345 | data-driven SVG rebuild of the static mock; chart tokens |
+| [`RiskGauge`](05-data/RiskGauge.tsx) | 98:4 | 3 segments + needle, role=meter; omit `level` to hide the heading row |
+| [`LineChart`](05-data/LineChart.tsx) | 96:345 | data-driven SVG rebuild; primary orange 2.5, comparison grey 2.5, optional dashed `target` |
+| [`ChartLegendItem`](05-data/ChartLegendItem.tsx) | set 724:4793 | Series 1 / Series 2 / Target — must match the LineChart lines |
 | [`InfoCard`](05-data/InfoCard.tsx) | set 458:157 | Neutral/Primary tones |
 | [`ReviewRow`](05-data/ReviewRow.tsx) | set 513:200 | Answered/Missing states |
 
