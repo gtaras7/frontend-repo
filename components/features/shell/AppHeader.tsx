@@ -6,10 +6,13 @@ import { type ShellScreen, shellScreens } from "./shell-screens";
 interface AppHeaderProps {
   screen: ShellScreen;
   title: string;
-  subtitle?: string;
+  /** Plain text, or a client island when it depends on live data (e.g. Health "Synced …"). */
+  subtitle?: React.ReactNode;
+  /** Screen-level primary action after the language selector, e.g. Health "Log a reading". */
+  action?: React.ReactNode;
 }
 
-export function AppHeader({ screen, title, subtitle }: AppHeaderProps) {
+export function AppHeader({ screen, title, subtitle, action }: AppHeaderProps) {
   const Icon = shellScreens[screen].icon;
 
   return (
@@ -26,6 +29,7 @@ export function AppHeader({ screen, title, subtitle }: AppHeaderProps) {
 
       <div style={styles.language}>
         <AppLanguageSelector />
+        {action}
       </div>
     </header>
   );
@@ -36,7 +40,10 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: px(spacing[4]),
+    // On narrow screens the language selector and screen action wrap below the title.
+    flexWrap: "wrap",
+    columnGap: px(spacing[4]),
+    rowGap: px(spacing[3]),
     minHeight: 72,
     flexShrink: 0,
     padding: `${px(spacing[4])} ${px(spacing[8])}`,
@@ -47,6 +54,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     gap: px(spacing[3]),
+    flex: "1 1 240px",
     minWidth: 0,
   },
   iconBox: {
@@ -69,6 +77,8 @@ const styles = {
   },
   language: {
     display: "flex",
+    alignItems: "center",
+    gap: px(spacing[3]),
     flexShrink: 0,
   },
 } satisfies Record<string, React.CSSProperties>;

@@ -1,3 +1,4 @@
+export * from "./ChartLegendItem";
 export * from "./InfoCard";
 export * from "./LineChart";
 export * from "./MetricCard";

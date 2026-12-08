@@ -1,9 +1,9 @@
 import { colors, px, radius, spacing, typography } from "@/design-tokens/tokens";
 
 export interface RiskGaugeProps {
-  /** e.g. "Low-Moderate". i18n string. */
-  level: string;
-  /** Caption next to the badge, e.g. "Cardiovascular risk". i18n string. */
+  /** e.g. "Low-Moderate". i18n string. Omit to render the gauge without its heading row. */
+  level?: string;
+  /** Caption next to the badge, e.g. "Cardiovascular risk". Also the meter's accessible name. */
   caption: string;
   /** 0-100 position of the needle on the track. */
   value: number;
@@ -21,10 +21,14 @@ export function RiskGauge({ level, caption, value, labels, className, style }: R
 
   return (
     <div className={className} style={{ ...styles.root, ...style }}>
-      <div style={styles.heading}>
-        <span style={styles.level}>{level}</span>
-        <span style={styles.caption}>{caption}</span>
-      </div>
+      {/* The Health dashboard (540:3450) shows the gauge without its heading: the level
+          badge sits in the card header instead. `caption` still names the meter. */}
+      {level !== undefined && (
+        <div style={styles.heading}>
+          <span style={styles.level}>{level}</span>
+          <span style={styles.caption}>{caption}</span>
+        </div>
+      )}
 
       <div
         role="meter"
