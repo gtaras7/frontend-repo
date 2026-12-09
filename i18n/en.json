@@ -343,8 +343,8 @@
       "body": "The shell, sidebar and navigation are in place. The screen itself ships in the next slice of this flow."
     },
     "sidebar": {
-      "open": "Open sidebar",
-      "close": "Close sidebar"
+      "open": "Open menu",
+      "close": "Close menu"
     }
   },
   "chat": {

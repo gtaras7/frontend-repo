@@ -1,13 +1,21 @@
 "use client";
 
 import { type LucideIcon, Menu, Pencil } from "lucide-react";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/01-actions/Button";
 import { Avatar } from "@/components/ui/04-navigation/Avatar";
 import { SidebarNavItem } from "@/components/ui/04-navigation/SidebarNavItem";
 import { focusVisibleRule } from "@/components/ui/focus-visible";
-import { colors, px, radius, spacing, typography } from "@/design-tokens/tokens";
+import {
+  colors,
+  px,
+  radius,
+  shadowCss,
+  shadows,
+  spacing,
+  typography,
+} from "@/design-tokens/tokens";
 import type { Link } from "@/i18n/navigation";
 
 export interface SidebarNavEntry {
@@ -87,7 +95,17 @@ function railRules(root: string) {
 ${root}, ${root} > .cg-sidebar { width: ${px(RAIL_WIDTH)}; }
 ${root} .cg-sb-full { display: none !important; } /* beats inline display */
 ${root} .cg-sb-rail-row { display: flex; }
-${root} .cg-sb-top { justify-content: center; }
+${root} .cg-sb-top { justify-content: center; margin-bottom: ${px(spacing[4])}; }
+/* Rail rhythm: ✎ and each nav item are the same 40×40 box with an 8px gap, so the
+   spacing looks identical whichever item is highlighted. ☰ stands apart above them.
+   !important beats the expanded layout's inline sizes. */
+${root} .cg-sb-rail-row { padding-bottom: ${px(spacing[2])} !important; }
+${root} .cg-sb-nav-item {
+  width: 40px !important; height: 40px; padding: 0 !important; align-self: center;
+}
+/* Right-pointing cursor on the closed toggle signals "opens to the right". */
+${root} .cg-sb-toggle { cursor: e-resize !important; }
+${root} .cg-sb-nav { gap: ${px(spacing[2])} !important; }
 ${root} .cg-sb-nav-item { justify-content: center; }
 ${root} .cg-sb-nav-item > span:last-child { ${VISUALLY_HIDDEN} }
 ${root} .cg-sb-recents > * { display: none; }
@@ -124,6 +142,53 @@ const RECENT_GLYPH: React.CSSProperties = {
   border: `1.5px solid ${colors.grey400}`,
 };
 
+/**
+ * React keeps the first stylesheet it sees for a given `href`, so an edited SIDEBAR_CSS
+ * would never reach an open tab. A content hash in the href makes every edit a new sheet.
+ */
+const SIDEBAR_CSS_HREF = `cardioguard-sidebar-${hashString(SIDEBAR_CSS)}`;
+
+function hashString(value: string): string {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) hash = (hash * 31 + value.charCodeAt(i)) | 0;
+  return (hash >>> 0).toString(36);
+}
+
+interface RailTip {
+  label: string;
+  top: number;
+  left: number;
+}
+
+/**
+ * Hover / keyboard-focus label pill for icon-only controls. Positioned `fixed` from the
+ * control's rect so the sidebar's `overflow: hidden` cannot clip it. Touch taps are
+ * ignored (no hover on touch); focus only shows it for keyboard focus.
+ */
+function useRailTooltip() {
+  const [tip, setTip] = useState<RailTip | null>(null);
+  const hide = () => {
+    setTip(null);
+  };
+  const show = (el: HTMLElement, label: string) => {
+    const rect = el.getBoundingClientRect();
+    // Sit just outside the sidebar's edge, not the icon's, so every pill lines up.
+    const edge = el.closest("aside")?.getBoundingClientRect().right ?? rect.right;
+    setTip({ label, top: rect.top + rect.height / 2, left: edge + spacing[1] });
+  };
+  const bind = (label: string) => ({
+    onPointerEnter: (event: React.PointerEvent<HTMLElement>) => {
+      if (event.pointerType !== "touch") show(event.currentTarget, label);
+    },
+    onPointerLeave: hide,
+    onFocus: (event: React.FocusEvent<HTMLElement>) => {
+      if (event.target.matches(":focus-visible")) show(event.currentTarget, label);
+    },
+    onBlur: hide,
+  });
+  return { tip, bind, hide };
+}
+
 export function Sidebar({
   logo,
   ctaLabel,
@@ -148,9 +213,11 @@ export function Sidebar({
 }: SidebarProps) {
   const asideId = useId();
   const slotRef = useRef<HTMLDivElement>(null);
-  // Icon-only rail: give sighted mouse users a native tooltip.
-  const railTitle = (label: React.ReactNode) =>
-    toggleExpanded === false && typeof label === "string" ? label : undefined;
+  const collapsed = toggleExpanded === false;
+  const tooltip = useRailTooltip();
+  // Icon-only rail: name each icon in a pill on hover or keyboard focus.
+  const railTip = (label: React.ReactNode) =>
+    collapsed && typeof label === "string" ? tooltip.bind(label) : {};
 
   useEffect(() => {
     const slot = slotRef.current;
@@ -166,7 +233,7 @@ export function Sidebar({
 
   return (
     <div ref={slotRef} className="cg-sidebar-slot" data-state={state}>
-      <style href="cardioguard-sidebar" precedence="components">
+      <style href={SIDEBAR_CSS_HREF} precedence="components">
         {SIDEBAR_CSS}
       </style>
       <aside
@@ -174,7 +241,10 @@ export function Sidebar({
         className={["cg-sidebar", className].filter(Boolean).join(" ")}
         style={{ ...styles.aside, ...style }}
         onKeyDown={(event) => {
-          if (event.key === "Escape") onDismiss?.();
+          if (event.key === "Escape") {
+            tooltip.hide();
+            onDismiss?.();
+          }
         }}
         onClick={(event) => {
           // Following a link closes the narrow-screen drawer.
@@ -194,8 +264,11 @@ export function Sidebar({
               aria-label={toggleLabel}
               aria-expanded={toggleExpanded}
               aria-controls={asideId}
-              title={toggleLabel}
-              onClick={onToggle}
+              {...(toggleLabel === undefined ? {} : tooltip.bind(toggleLabel))}
+              onClick={() => {
+                tooltip.hide();
+                onToggle();
+              }}
               style={styles.iconButton}
             >
               <Menu size={20} aria-hidden="true" />
@@ -214,7 +287,7 @@ export function Sidebar({
             type="button"
             className="cg-sb-rail"
             aria-label={ctaLabel}
-            title={railTitle(ctaLabel)}
+            {...railTip(ctaLabel)}
             onClick={onCtaClick}
             style={styles.railCta}
           >
@@ -222,26 +295,27 @@ export function Sidebar({
           </button>
         </div>
 
-        <nav style={styles.nav}>
+        <nav className="cg-sb-nav" style={styles.nav}>
           {nav.map((entry) => {
             const Icon = entry.icon;
             return (
-              <SidebarNavItem
-                key={entry.id}
-                className="cg-sb-nav-item"
-                title={railTitle(entry.label)}
-                icon={<Icon size={20} />}
-                label={entry.label}
-                active={entry.id === activeNavId}
-                href={entry.href}
-                onClick={
-                  onNavClick === undefined
-                    ? undefined
-                    : () => {
-                        onNavClick(entry.id);
-                      }
-                }
-              />
+              // The wrapper carries the tooltip handlers; it keeps the item's own layout.
+              <div key={entry.id} style={styles.navItemWrap} {...railTip(entry.label)}>
+                <SidebarNavItem
+                  className="cg-sb-nav-item"
+                  icon={<Icon size={20} />}
+                  label={entry.label}
+                  active={entry.id === activeNavId}
+                  href={entry.href}
+                  onClick={
+                    onNavClick === undefined
+                      ? undefined
+                      : () => {
+                          onNavClick(entry.id);
+                        }
+                  }
+                />
+              </div>
             );
           })}
         </nav>
@@ -283,6 +357,15 @@ export function Sidebar({
           </div>
         )}
       </aside>
+      {tooltip.tip !== null && (
+        // Decorative: every control it labels already has the same accessible name.
+        <span
+          aria-hidden="true"
+          style={{ ...styles.tooltip, top: tooltip.tip.top, left: tooltip.tip.left }}
+        >
+          {tooltip.tip.label}
+        </span>
+      )}
       {onDismiss !== undefined && (
         <div aria-hidden="true" className="cg-sidebar-backdrop" onClick={onDismiss} />
       )}
@@ -320,6 +403,21 @@ const styles = {
     backgroundColor: "transparent",
     color: colors.grey400,
     cursor: "pointer",
+  },
+  navItemWrap: { display: "flex", flexDirection: "column" },
+  // Label pill beside rail icons: dark chip, white text (ChatGPT-style rail tooltip).
+  tooltip: {
+    position: "fixed",
+    zIndex: 40,
+    transform: "translateY(-50%)",
+    padding: `${px(spacing[1.5])} ${px(spacing[3])}`,
+    borderRadius: radius.full,
+    backgroundColor: colors.neutralDark,
+    color: colors.baseWhite,
+    whiteSpace: "nowrap",
+    pointerEvents: "none",
+    boxShadow: shadowCss(shadows.lg),
+    ...typography.textSmMedium,
   },
   railCtaRow: { justifyContent: "center", paddingBottom: px(14) },
   // Rail CTA: 40px primary circle, the collapsed form of the 40px pill.

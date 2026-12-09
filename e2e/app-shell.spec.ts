@@ -94,28 +94,32 @@ test.describe("sidebar open/close", () => {
     await page.goto("/en/dashboard");
     const nav = page.getByRole("navigation");
 
-    const close = page.getByRole("button", { name: "Close sidebar" });
+    const close = page.getByRole("button", { name: "Close menu" });
     await expect(close).toHaveAttribute("aria-expanded", "true");
     await close.click();
 
-    const open = page.getByRole("button", { name: "Open sidebar" });
+    const open = page.getByRole("button", { name: "Open menu" });
     await expect(open).toHaveAttribute("aria-expanded", "false");
     // Icons stay reachable and keep their names in the rail.
     await expect(nav.getByRole("link", { name: "Health" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Reminders" })).toBeVisible();
     await expect(page.getByRole("button", { name: "New conversation" })).toBeVisible();
     await expect(page.getByText("Eleni Papadopoulou")).toBeHidden();
-    await expect(nav.getByRole("link", { name: "Reminders" })).toHaveAttribute(
-      "title",
-      "Reminders",
-    );
+    // Hovering a rail icon shows its name in a pill.
+    await page.getByRole("button", { name: "New conversation" }).hover();
+    const pill = (name: string) =>
+      page.locator('span[aria-hidden="true"]', { hasText: new RegExp(`^${name}$`) });
+    await expect(pill("New conversation")).toBeVisible();
+    await nav.getByRole("link", { name: "Reminders" }).hover();
+    await expect(pill("Reminders")).toBeVisible();
+    await expect(pill("New conversation")).toHaveCount(0);
     await expect(page.locator("main")).toHaveJSProperty("inert", false);
 
     await nav.getByRole("link", { name: "Reminders" }).click();
     await expect(page).toHaveURL(/\/en\/reminders$/);
-    await expect(page.getByRole("button", { name: "Open sidebar" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Open sidebar" }).click();
+    await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.getByText("Eleni Papadopoulou")).toBeVisible();
   });
 
@@ -124,7 +128,7 @@ test.describe("sidebar open/close", () => {
     await page.goto("/en/dashboard");
 
     await expect(page.getByText("Eleni Papadopoulou")).toBeHidden();
-    await page.getByRole("button", { name: "Open sidebar" }).click();
+    await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.getByText("Eleni Papadopoulou")).toBeVisible();
     // The page behind the drawer is inert: keyboard and screen readers stay in the drawer.
     await expect(page.locator("main")).toHaveJSProperty("inert", true);
@@ -132,9 +136,9 @@ test.describe("sidebar open/close", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByText("Eleni Papadopoulou")).toBeHidden();
     await expect(page.locator("main")).toHaveJSProperty("inert", false);
-    await expect(page.getByRole("button", { name: "Open sidebar" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
 
-    await page.getByRole("button", { name: "Open sidebar" }).click();
+    await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("navigation").getByRole("link", { name: "Chat" }).click();
     await expect(page).toHaveURL(/\/en\/chat$/);
     await expect(page.getByText("Eleni Papadopoulou")).toBeHidden();
@@ -143,6 +147,6 @@ test.describe("sidebar open/close", () => {
   test("Greek toggle label", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/el/dashboard");
-    await expect(page.getByRole("button", { name: "Κλείσιμο πλαϊνού μενού" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Κλείσιμο μενού" })).toBeVisible();
   });
 });

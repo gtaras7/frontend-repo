@@ -8,8 +8,6 @@ export interface SidebarNavItemProps {
   /** Destination for link semantics. Preferred over onClick. */
   href?: React.ComponentProps<typeof Link>["href"];
   onClick?: () => void;
-  /** Native tooltip, used when the label is visually hidden (collapsed sidebar rail). */
-  title?: string;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -20,7 +18,6 @@ export function SidebarNavItem({
   active = false,
   href,
   onClick,
-  title,
   className,
   style,
 }: SidebarNavItemProps) {
@@ -53,7 +50,6 @@ export function SidebarNavItem({
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        title={title}
         className={className}
         style={boxStyle}
       >
@@ -67,7 +63,6 @@ export function SidebarNavItem({
       type="button"
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      title={title}
       className={className}
       style={{ ...boxStyle, border: "0", font: "inherit" }}
     >
