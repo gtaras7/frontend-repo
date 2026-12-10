@@ -71,7 +71,7 @@ Figma section `567:3331` — 9 components
 
 | Component | Figma node | Notes |
 |---|---|---|
-| [`Sidebar`](04-navigation/Sidebar.tsx) | 12:2 | 264px charcoal chrome; all content via slots; CTA routes through Button |
+| [`Sidebar`](04-navigation/Sidebar.tsx) | 12:2 | 264px charcoal chrome; all content via slots; CTA routes through Button; `state` expanded / collapsed (72px icon rail: Menu toggle, Pencil CTA, nav icons, avatar) / auto (rail below 768px, drawer when opened) |
 | [`SidebarNavItem`](04-navigation/SidebarNavItem.tsx) | set 177:33 | Active/Inactive; link or button, aria-current |
 | [`Avatar`](04-navigation/Avatar.tsx) | set 4:43 | Primary/Neutral × sm(32)/md(40); initials only |
 | [`BrandFooter`](04-navigation/BrandFooter.tsx) | 464:384 | two tertiary lines, i18n at call site |
