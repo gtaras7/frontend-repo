@@ -58,13 +58,16 @@ function validate(systolicRaw: string, diastolicRaw: string) {
 interface LogReadingDialogProps {
   onClose: () => void;
   onSaved: (reading: NewBloodPressureReading) => void;
+  /** Set when logging from a blood-pressure reminder, so the reading ticks that one off. */
+  reminderId?: string;
 }
 
 /**
  * "Log a reading" dialog. No dedicated Figma frame exists yet: it reuses the US023
  * correction dialog (`539:3017`) layout — head, current-value box, fields, note, actions.
+ * Used by the Health header and by blood-pressure reminders: both save the same reading.
  */
-export function LogReadingDialog({ onClose, onSaved }: LogReadingDialogProps) {
+export function LogReadingDialog({ onClose, onSaved, reminderId }: LogReadingDialogProps) {
   const t = useTranslations("health.logReading");
   const queryClient = useQueryClient();
   const locale = useLocale() === "el" ? "el" : "en";
@@ -122,6 +125,7 @@ export function LogReadingDialog({ onClose, onSaved }: LogReadingDialogProps) {
             systolic: result.systolic,
             diastolic: result.diastolic,
             takenAt: new Date().toISOString(),
+            ...(reminderId === undefined ? {} : { reminderId }),
           });
         }}
       >

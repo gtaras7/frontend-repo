@@ -42,6 +42,11 @@ export interface NewBloodPressureReading {
   readonly diastolic: number;
   /** When the reading was taken (ISO timestamp). */
   readonly takenAt: string;
+  /**
+   * The blood-pressure reminder this reading answers, when it was logged from Reminders.
+   * Without it, the backend ticks off the next blood-pressure reminder still due today.
+   */
+  readonly reminderId?: string;
 }
 
 export interface HealthDashboard {

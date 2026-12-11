@@ -33,10 +33,27 @@ const WEEK_DIASTOLIC = [82, 84, 80, 85, 93, 83, 82] as const;
 const LAST_WEEK_SYSTOLIC = 133;
 
 /**
- * Readings logged with "Log a reading" in this tab. Module memory only — a reload clears
- * it, which keeps every E2E test starting from the same data.
+ * Today's morning reading before anything is logged (the last day of the week above).
+ * The Reminders mock shows it on the "Morning blood pressure" reminder, so both screens
+ * agree.
+ */
+export const MOCK_TODAY_READING = {
+  systolic: WEEK_SYSTOLIC[WEEK_SYSTOLIC.length - 1] ?? 128,
+  diastolic: WEEK_DIASTOLIC[WEEK_DIASTOLIC.length - 1] ?? 82,
+} as const;
+
+/**
+ * Readings logged in this tab — from the Health "Log a reading" button or from a
+ * blood-pressure reminder. The single record of readings for both mocks, the way the
+ * backend will hold one record. Module memory only — a reload clears it, which keeps every
+ * E2E test starting from the same data.
  */
 const loggedReadings: NewBloodPressureReading[] = [];
+
+/** Every reading logged in this tab, oldest first (read by the Reminders mock). */
+export function mockLoggedReadings(): readonly NewBloodPressureReading[] {
+  return loggedReadings;
+}
 
 /** Mock-only colouring for a logged reading. Real thresholds come from the backend. */
 function mockBloodPressureStatus(systolic: number, diastolic: number): HealthStatus {
@@ -132,7 +149,7 @@ export function buildMockHealthDashboard(
 
   const bloodPressure =
     latest === null
-      ? { systolic: 128, diastolic: 82, status: "warning" as const, changeVsLastWeek: -5 }
+      ? { ...MOCK_TODAY_READING, status: "warning" as const, changeVsLastWeek: -5 }
       : {
           systolic: latest.systolic,
           diastolic: latest.diastolic,
