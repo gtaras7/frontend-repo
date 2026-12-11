@@ -553,5 +553,111 @@
         "dismiss": "Dismiss notification"
       }
     }
+  },
+  "reminders": {
+    "newReminder": "New reminder",
+    "loading": "Loading your reminders…",
+    "error": {
+      "title": "We couldn’t load your reminders",
+      "body": "Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "empty": {
+      "title": "No reminders today",
+      "body": "Reminders from your care plan will appear here. You can also add your own with New reminder."
+    },
+    "header": {
+      "loading": "Your reminders for today",
+      "none": "No reminders today",
+      "allDone": "{count, plural, one {# reminder today} other {# reminders today}} · all done",
+      "next": "{count, plural, one {# reminder today} other {# reminders today}} · next at {time}"
+    },
+    "upNext": {
+      "label": "Up next",
+      "when": "{hasDetail, select, yes {Today · {time} · {detail}} other {Today · {time}}}",
+      "markTaken": "Mark taken",
+      "markDone": "Mark done",
+      "logReading": "Log reading",
+      "snooze": "Snooze",
+      "saving": "Saving…",
+      "snoozing": "Snoozing…",
+      "allDone": {
+        "title": "All done for today",
+        "body": "Every reminder for today is complete. Nice work."
+      },
+      "unsnooze": "Unsnooze",
+      "unsnoozing": "Cancelling…",
+      "snoozedFrom": "Snoozed from {time}"
+    },
+    "today": {
+      "title": "Today",
+      "streak": "{days, plural, one {# day} other {# days}}",
+      "count": "{done}/{total}",
+      "of": "of today’s reminders",
+      "ringLabel": "Today’s reminders completed",
+      "streakNote": "Every dose logged on time since {date} — your best run yet.",
+      "noStreak": "Complete today’s reminders on time to start a streak."
+    },
+    "schedule": {
+      "title": "Today’s schedule",
+      "logged": "Logged {systolic}/{diastolic} mmHg",
+      "taken": "Taken {time}",
+      "done": "Done {time}",
+      "markDone": "Mark done",
+      "markDoneLabel": "Mark {title} done",
+      "logReading": "Log reading",
+      "logReadingLabel": "Log reading: {title}",
+      "saving": "Saving…"
+    },
+    "custom": {
+      "title": "Custom reminder",
+      "description": "One time, then it clears.",
+      "what": {
+        "label": "What should it remind you of?",
+        "helper": "Short description of the reminder",
+        "placeholder": "e.g. Take the morning walk"
+      },
+      "when": {
+        "label": "When?",
+        "helper": "Date and time"
+      },
+      "note": "This fires once at the chosen time, then disappears from your schedule.",
+      "errors": {
+        "titleRequired": "Describe what to remind you of.",
+        "titleTooLong": "Keep it under {max} characters.",
+        "whenRequired": "Choose a date and time.",
+        "whenPast": "Choose a time in the future."
+      },
+      "saveError": {
+        "title": "Your reminder wasn’t created",
+        "body": "Nothing was changed. Check your connection and try again."
+      },
+      "cancel": "Cancel",
+      "create": "Create reminder",
+      "creating": "Creating…"
+    },
+    "toast": {
+      "dismiss": "Dismiss notification",
+      "created": {
+        "title": "Reminder created",
+        "message": "{title} · {when}"
+      },
+      "done": {
+        "title": "Marked as done",
+        "message": "{title} · {time}"
+      },
+      "snoozed": {
+        "title": "Snoozed",
+        "message": "{title} · we’ll remind you again at {time}."
+      },
+      "error": {
+        "title": "That didn’t save",
+        "message": "Nothing was changed. Check your connection and try again."
+      },
+      "unsnoozed": {
+        "title": "Snooze cancelled",
+        "message": "{title} · back to {time}."
+      }
+    }
   }
 }
