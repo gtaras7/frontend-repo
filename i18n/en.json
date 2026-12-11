@@ -421,7 +421,7 @@
     },
     "attention": {
       "title": "One reading needs attention",
-      "body": "Your {weekday} evening reading reached {systolic}/{diastolic} mmHg — higher than your weekly average. One spike is common, but keep an eye on it and rest before re-checking."
+      "body": "{level, select, low {Your {weekday} evening reading was {systolic}/{diastolic} mmHg — lower than usual. If you feel dizzy or faint, sit down and re-check after resting.} other {Your {weekday} evening reading reached {systolic}/{diastolic} mmHg — higher than your weekly average. One spike is common, but keep an eye on it and rest before re-checking.}}"
     },
     "insight": {
       "title": "AI insight",
@@ -550,6 +550,40 @@
       "toast": {
         "title": "Reading saved",
         "message": "{systolic}/{diastolic} mmHg logged just now",
+        "dismiss": "Dismiss notification"
+      }
+    },
+    "correction": {
+      "trigger": "Correct this reading",
+      "title": "Correct a reading",
+      "description": "{date}, {time} · blood pressure reading",
+      "currentlyRecorded": "Currently recorded",
+      "reasonLabel": "Why are you correcting it?",
+      "reasons": {
+        "wrongValue": "Wrong value",
+        "remeasured": "Re-measured",
+        "deviceError": "Device error",
+        "other": "Other"
+      },
+      "systolic": "Corrected systolic (mmHg)",
+      "diastolic": "Corrected diastolic (mmHg)",
+      "originalValue": "Original reading: {value}",
+      "keepOriginal": "Keep the original value in history with a correction marker",
+      "auditNote": "A correction keeps the audit trail: the original reading stays visible as corrected.",
+      "errors": {
+        "reason": "Choose why you’re correcting this reading.",
+        "unchanged": "Change at least one value, or cancel."
+      },
+      "saveError": {
+        "title": "Your correction wasn’t saved",
+        "body": "Nothing was changed. Check your connection and try again."
+      },
+      "cancel": "Cancel",
+      "save": "Save correction",
+      "saving": "Saving…",
+      "toast": {
+        "title": "Reading corrected",
+        "message": "{kept, select, yes {Saved as {systolic}/{diastolic} mmHg. The original stays in your history, marked as corrected.} other {Saved as {systolic}/{diastolic} mmHg.}}",
         "dismiss": "Dismiss notification"
       }
     }
