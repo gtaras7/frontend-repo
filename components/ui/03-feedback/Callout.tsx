@@ -49,11 +49,24 @@ export interface CalloutProps {
   title: string;
   /** Localized supporting content. */
   children: React.ReactNode;
+  /**
+   * Optional action under the body, e.g. Health "Correct this reading" (US023). Not in
+   * the Figma Callout set (`4:31`); the correction frame has no trigger of its own.
+   */
+  action?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
 }
 
-export function Callout({ tone = "info", icon, title, children, className, style }: CalloutProps) {
+export function Callout({
+  tone = "info",
+  icon,
+  title,
+  children,
+  action,
+  className,
+  style,
+}: CalloutProps) {
   const {
     role,
     background,
@@ -79,6 +92,7 @@ export function Callout({ tone = "info", icon, title, children, className, style
       <div style={styles.content}>
         <p style={{ ...styles.title, color: titleColor }}>{title}</p>
         <p style={{ ...styles.body, color: bodyColor }}>{children}</p>
+        {action !== undefined && <div style={styles.action}>{action}</div>}
       </div>
     </div>
   );
@@ -99,4 +113,6 @@ const styles = {
     ...typography.text14Semibold,
   },
   body: { margin: 0, ...typography.textSm },
+  // 4px content gap + 8px = 12px above the action, matching the 12px icon gap.
+  action: { display: "flex", paddingTop: px(spacing[2]) },
 } satisfies Record<string, React.CSSProperties>;

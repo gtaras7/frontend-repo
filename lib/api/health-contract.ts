@@ -44,12 +44,36 @@ export interface NewBloodPressureReading {
   readonly takenAt: string;
 }
 
+/** Why the patient corrects a reading (US023 reason chips). */
+export type CorrectionReason = "wrongValue" | "remeasured" | "deviceError" | "other";
+
+/**
+ * A patient correction of an existing reading (US023). The backend owns the audit trail:
+ * the original reading is never overwritten, only marked as corrected.
+ */
+export interface BloodPressureCorrection {
+  readonly readingId: string;
+  readonly reason: CorrectionReason;
+  readonly systolic: number;
+  readonly diastolic: number;
+  /** Keep the original value visible in history with a correction marker. */
+  readonly keepOriginalVisible: boolean;
+}
+
 export interface HealthDashboard {
   /** When the readings were last synced (ISO timestamp). */
   readonly syncedAt: string;
 
-  /** A recent reading that needs attention, or `null` when there is none. */
+  /**
+   * A recent unusual reading — very high or very low — or `null` when there is none. The
+   * backend decides what counts as unusual. This is the only place a reading can be
+   * corrected for now (US023).
+   */
   readonly attention: {
+    /** The reading's id, used to correct it (US023). */
+    readonly readingId: string;
+    /** Whether the reading is unusually high or unusually low. */
+    readonly level: "high" | "low";
     readonly systolic: number;
     readonly diastolic: number;
     readonly takenAt: string;

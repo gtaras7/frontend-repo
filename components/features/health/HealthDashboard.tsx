@@ -2,6 +2,7 @@
 
 import { HeartPulse } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 
 import {
   AiInsightPanel,
@@ -11,11 +12,16 @@ import {
   MetricCard,
   SectionHead,
   Skeleton,
+  Toast,
 } from "@/components/ui";
 import { px, spacing } from "@/design-tokens/tokens";
-import type { HealthDashboard as HealthDashboardData } from "@/lib/api/health-contract";
+import type {
+  BloodPressureCorrection,
+  HealthDashboard as HealthDashboardData,
+} from "@/lib/api/health-contract";
 
 import { BloodPressureTrendCard } from "./BloodPressureTrendCard";
+import { type CorrectableReading, CorrectReadingDialog } from "./CorrectReadingDialog";
 import { HEALTH_LAYOUT_CSS, healthClassNames, healthStyles } from "./health-styles";
 import { RiskCard } from "./RiskCard";
 import { useHealthDashboard } from "./useHealthDashboard";
@@ -110,16 +116,77 @@ function DashboardContent({
   const bpChange = bloodPressure.changeVsLastWeek;
   const ldlChange = ldl.changeThisMonth;
 
+  // Dialog + toast live here, not in the callout: a correction can remove the callout.
+  const [correcting, setCorrecting] = useState<CorrectableReading | null>(null);
+  const [corrected, setCorrected] = useState<BloodPressureCorrection | null>(null);
+
+  useEffect(() => {
+    if (corrected === null) return;
+    const timer = setTimeout(() => {
+      setCorrected(null);
+    }, TOAST_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [corrected]);
+
+  const attention = data.attention;
+
   return (
     <HealthBody>
-      {data.attention !== null && (
-        <Callout tone="warning" title={t("attention.title")}>
+      {attention !== null && (
+        <Callout
+          tone="warning"
+          title={t("attention.title")}
+          action={
+            <Button
+              variant="outline"
+              size="sm"
+              aria-haspopup="dialog"
+              onClick={() => {
+                setCorrecting(attention);
+              }}
+            >
+              {t("correction.trigger")}
+            </Button>
+          }
+        >
           {t("attention.body", {
-            weekday: format.dateTime(new Date(data.attention.takenAt), { weekday: "long" }),
-            systolic: data.attention.systolic,
-            diastolic: data.attention.diastolic,
+            weekday: format.dateTime(new Date(attention.takenAt), { weekday: "long" }),
+            systolic: attention.systolic,
+            diastolic: attention.diastolic,
+            level: attention.level,
           })}
         </Callout>
+      )}
+
+      {correcting !== null && (
+        <CorrectReadingDialog
+          reading={correcting}
+          onClose={() => {
+            setCorrecting(null);
+          }}
+          onSaved={(correction) => {
+            setCorrecting(null);
+            setCorrected(correction);
+          }}
+        />
+      )}
+
+      {corrected !== null && (
+        <Toast
+          title={t("correction.toast.title")}
+          message={t("correction.toast.message", {
+            systolic: corrected.systolic,
+            diastolic: corrected.diastolic,
+            kept: corrected.keepOriginalVisible ? "yes" : "no",
+          })}
+          dismissLabel={t("correction.toast.dismiss")}
+          onDismiss={() => {
+            setCorrected(null);
+          }}
+          style={styles.toast}
+        />
       )}
 
       {data.insight !== null && (
@@ -200,6 +267,8 @@ function HealthBody({ children }: { children: React.ReactNode }) {
   );
 }
 
+const TOAST_MS = 5000;
+
 const styles = {
   // Section Head → MetricRow gap is the Body's 20px (540:3400).
   vitals: { display: "flex", flexDirection: "column", gap: px(spacing[5]) },
@@ -210,4 +279,12 @@ const styles = {
     gap: px(spacing[3]),
   },
   retry: { padding: `0 ${px(spacing[4])}` },
+  // Same placement as the "Log a reading" toast.
+  toast: {
+    position: "fixed",
+    right: px(spacing[6]),
+    bottom: px(spacing[6]),
+    zIndex: 10,
+    maxWidth: `calc(100vw - ${px(spacing[12])})`,
+  },
 } satisfies Record<string, React.CSSProperties>;
