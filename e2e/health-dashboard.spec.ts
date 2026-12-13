@@ -186,3 +186,101 @@ test("Health dashboard — Log a reading opens in Greek", async ({ page }) => {
   await expect(dialog.getByLabel("Συστολική (mmHg)")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Αποθήκευση μέτρησης" })).toBeVisible();
 });
+
+test.describe("Health dashboard — Correct a reading (en, US023)", () => {
+  async function openDialog(page: Page) {
+    await page.goto("/en/dashboard");
+    await page.getByRole("button", { name: "Correct this reading" }).click();
+    const dialog = page.getByRole("dialog", { name: "Correct a reading" });
+    await expect(dialog).toBeVisible();
+    return dialog;
+  }
+
+  test("requires a reason and a change, then saves and clears the alert", async ({ page }) => {
+    const dialog = await openDialog(page);
+    await expect(dialog.getByText("148 / 94 mmHg")).toBeVisible();
+    await expect(dialog.getByLabel("Corrected systolic (mmHg)")).toHaveValue("148");
+    await expect(dialog.getByLabel("Corrected diastolic (mmHg)")).toHaveValue("94");
+    await expect(dialog.getByRole("checkbox")).toBeChecked();
+
+    await dialog.getByRole("button", { name: "Save correction" }).click();
+    const alerts = dialog.getByRole("alert");
+    await expect(
+      alerts.filter({ hasText: "Choose why you’re correcting this reading." }),
+    ).toBeVisible();
+    await expect(alerts.filter({ hasText: "Change at least one value, or cancel." })).toBeVisible();
+
+    const wrongValue = dialog.getByRole("button", { name: "Wrong value" });
+    await wrongValue.click();
+    await expect(wrongValue).toHaveAttribute("aria-pressed", "true");
+    await dialog.getByLabel("Corrected systolic (mmHg)").fill("132");
+    await dialog.getByLabel("Corrected diastolic (mmHg)").fill("84");
+    await dialog.getByRole("button", { name: "Save correction" }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("status").filter({ hasText: "Reading corrected" })).toContainText(
+      "Saved as 132/84 mmHg. The original stays in your history",
+    );
+    // 132/84 is out of the mock danger band, so the attention callout goes away.
+    await expect(page.getByText("One reading needs attention")).toHaveCount(0);
+  });
+
+  test("a corrected value that still needs attention updates the alert", async ({ page }) => {
+    const dialog = await openDialog(page);
+    await dialog.getByRole("button", { name: "Re-measured" }).click();
+    await dialog.getByLabel("Corrected systolic (mmHg)").fill("152");
+    await dialog.getByRole("checkbox").uncheck();
+    await dialog.getByRole("button", { name: "Save correction" }).click();
+
+    await expect(dialog).toBeHidden();
+    const toast = page.getByRole("status").filter({ hasText: "Reading corrected" });
+    await expect(toast).toContainText("Saved as 152/94 mmHg.");
+    await expect(toast).not.toContainText("original");
+    await expect(page.getByRole("main").getByText(/reached 152\/94 mmHg/)).toBeVisible();
+  });
+
+  test("a very low corrected value switches the alert to the low message", async ({ page }) => {
+    const dialog = await openDialog(page);
+    await dialog.getByRole("button", { name: "Re-measured" }).click();
+    await dialog.getByLabel("Corrected systolic (mmHg)").fill("85");
+    await dialog.getByLabel("Corrected diastolic (mmHg)").fill("55");
+    await dialog.getByRole("button", { name: "Save correction" }).click();
+
+    await expect(dialog).toBeHidden();
+    const alert = page.getByRole("main").getByText(/was 85\/55 mmHg — lower than usual/);
+    await expect(alert).toBeVisible();
+    await expect(page.getByRole("button", { name: "Correct this reading" })).toBeVisible();
+  });
+
+  test("validates ranges, and Esc closes without saving", async ({ page }) => {
+    const dialog = await openDialog(page);
+    await dialog.getByRole("button", { name: "Device error" }).click();
+    await dialog.getByLabel("Corrected systolic (mmHg)").fill("300");
+    await dialog.getByRole("button", { name: "Save correction" }).click();
+    await expect(dialog.getByText("Enter a value between 70 and 250.")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("button", { name: "Correct this reading" })).toBeFocused();
+    await expect(page.getByRole("main").getByText(/reached 148\/94 mmHg/)).toBeVisible();
+  });
+
+  test("shows an error and keeps the dialog open when saving fails", async ({ page }) => {
+    await useScenario(page, "saveError");
+    const dialog = await openDialog(page);
+    await dialog.getByRole("button", { name: "Other" }).click();
+    await dialog.getByLabel("Corrected systolic (mmHg)").fill("132");
+    await dialog.getByRole("button", { name: "Save correction" }).click();
+    await expect(dialog.getByText("Your correction wasn’t saved")).toBeVisible();
+    await expect(dialog).toBeVisible();
+  });
+});
+
+test("Health dashboard — Correct a reading opens in Greek", async ({ page }) => {
+  await page.goto("/el/dashboard");
+  await page.getByRole("button", { name: "Διόρθωση μέτρησης" }).click();
+  const dialog = page.getByRole("dialog", { name: "Διόρθωση μέτρησης" });
+  await expect(dialog.getByRole("button", { name: "Λάθος τιμή" })).toBeVisible();
+  await expect(dialog.getByLabel("Διορθωμένη συστολική (mmHg)")).toHaveValue("148");
+  await expect(dialog.getByRole("button", { name: "Αποθήκευση διόρθωσης" })).toBeVisible();
+});

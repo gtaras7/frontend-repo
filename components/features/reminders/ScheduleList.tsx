@@ -13,12 +13,20 @@ import { remindersClassNames, remindersStyles } from "./reminders-styles";
 interface ScheduleListProps {
   reminders: readonly Reminder[];
   onComplete: (reminder: Reminder) => void;
+  onUnsnooze: (reminder: Reminder) => void;
+  upNextId: string | null;
   /** Id of the reminder whose action is saving, if any. */
   pendingId: string | null;
 }
 
 /** "Today's schedule" Section Head (`717:4385`) and the Schedule card (`717:4386`). */
-export function ScheduleList({ reminders, onComplete, pendingId }: ScheduleListProps) {
+export function ScheduleList({
+  reminders,
+  onComplete,
+  onUnsnooze,
+  upNextId,
+  pendingId,
+}: ScheduleListProps) {
   const t = useTranslations("reminders.schedule");
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
@@ -36,6 +44,7 @@ export function ScheduleList({ reminders, onComplete, pendingId }: ScheduleListP
             key={reminder.id}
             reminder={reminder}
             onComplete={onComplete}
+            onUnsnooze={upNextId === reminder.id ? undefined : onUnsnooze}
             pending={pendingId === reminder.id}
             disabled={pendingId !== null && pendingId !== reminder.id}
           />
@@ -48,11 +57,13 @@ export function ScheduleList({ reminders, onComplete, pendingId }: ScheduleListP
 function ScheduleRow({
   reminder,
   onComplete,
+  onUnsnooze,
   pending,
   disabled,
 }: {
   reminder: Reminder;
   onComplete: (reminder: Reminder) => void;
+  onUnsnooze: ((reminder: Reminder) => void) | undefined;
   pending: boolean;
   disabled: boolean;
 }) {
@@ -84,6 +95,21 @@ function ScheduleRow({
         </p>
         {detail !== null && <p style={styles.detail}>{detail}</p>}
       </div>
+
+      {!done && reminder.snoozedFrom !== null && onUnsnooze !== undefined && (
+        <button
+          type="button"
+          className={remindersClassNames.link}
+          aria-label={t("unsnoozeLabel", { title: reminder.title })}
+          disabled={pending || disabled}
+          onClick={() => {
+            onUnsnooze(reminder);
+          }}
+          style={styles.link}
+        >
+          {t("unsnooze")}
+        </button>
+      )}
 
       {reminder.doneAt !== null ? (
         <span style={styles.status}>

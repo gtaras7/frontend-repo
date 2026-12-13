@@ -151,6 +151,8 @@ function RemindersContent({ data }: { data: RemindersToday }) {
       <ScheduleList
         reminders={data.reminders}
         onComplete={onComplete}
+        onUnsnooze={onSnooze}
+        upNextId={upNext?.id ?? null}
         pendingId={completingId ?? snoozingId}
       />
 

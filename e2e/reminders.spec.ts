@@ -98,6 +98,7 @@ test.describe("Reminders (en, US024)", () => {
   });
 
   test("Snooze pushes the reminder back, then Unsnooze restores it", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 11, 20, 0));
     await page.goto("/en/reminders");
     const { upNext } = regions(page);
 
@@ -120,6 +121,20 @@ test.describe("Reminders (en, US024)", () => {
     await expect(upNext.getByText("Today · 21:00 · Evening dose")).toBeVisible();
     await expect(upNext.getByText("Snoozed from 21:00")).toHaveCount(0);
     await expect(upNext.getByRole("button", { name: "Snooze" })).toBeVisible();
+  });
+
+  test("can unsnooze from the schedule when another reminder moves up next", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 11, 21, 25));
+    await page.goto("/en/reminders");
+    const { upNext, schedule } = regions(page);
+
+    await upNext.getByRole("button", { name: "Snooze", exact: true }).click();
+    await expect(upNext.getByText("Evening blood pressure")).toBeVisible();
+    const row = schedule.getByRole("listitem").filter({ hasText: "Atorvastatin 20 mg" });
+    await expect(row).toContainText("21:35");
+    await row.getByRole("button", { name: "Unsnooze Atorvastatin 20 mg" }).click();
+    await expect(row).toContainText("21:00");
+    await expect(upNext.getByText("Atorvastatin 20 mg")).toBeVisible();
   });
 
   test("shows a toast and changes nothing when an action fails", async ({ page }) => {
