@@ -57,7 +57,7 @@ Figma section `567:3306` — 9 components
 | Component | Figma node | Notes |
 |---|---|---|
 | [`Badge`](03-feedback/Badge.tsx) | set 513:2088 | 5 tones; strong colour on text, -light on background |
-| [`Callout`](03-feedback/Callout.tsx) | set 4:31 | Info/Warning/Danger; Lucide shield/alert glyphs |
+| [`Callout`](03-feedback/Callout.tsx) | set 4:31 | Info/Warning/Danger; Lucide shield/alert glyphs; optional `action` slot under the body (Health "Correct this reading", not in Figma) |
 | [`Dialog`](03-feedback/Dialog.tsx) | 539:3017 | native `<dialog>` + showModal (focus trap, Esc, inert page); title, description, icon tile; focus returns to the opener |
 | [`Toast`](03-feedback/Toast.tsx) | 99:9 | accent bar + icon dot + copy + dismiss (role=status, 44px hit area) |
 | [`ProgressRing`](03-feedback/ProgressRing.tsx) | 99:8 | role=progressbar; track grey200 / arc primary, 8px stroke |

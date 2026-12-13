@@ -10,50 +10,13 @@ import { colors, px, radius, spacing, typography } from "@/design-tokens/tokens"
 import { logBloodPressureReading } from "@/lib/api/health";
 import type { HealthDashboard, NewBloodPressureReading } from "@/lib/api/health-contract";
 
+import {
+  bpErrorMessage,
+  type BpErrors,
+  type BpField,
+  validateBloodPressure,
+} from "./bp-validation";
 import { healthQueryKeys } from "./useHealthDashboard";
-
-/**
- * Plausible-entry limits for a manual reading. These only catch typos; they are not
- * clinical thresholds. Pending sign-off from the clinical team.
- */
-const SYSTOLIC = { min: 70, max: 250 } as const;
-const DIASTOLIC = { min: 40, max: 150 } as const;
-
-type FieldError = "required" | "range" | "order";
-
-interface Errors {
-  systolic?: FieldError;
-  diastolic?: FieldError;
-}
-
-function parseWhole(value: string): number | null {
-  const trimmed = value.trim();
-  return /^\d{1,3}$/.test(trimmed) ? Number(trimmed) : null;
-}
-
-function validate(systolicRaw: string, diastolicRaw: string) {
-  const systolic = parseWhole(systolicRaw);
-  const diastolic = parseWhole(diastolicRaw);
-  const errors: Errors = {};
-
-  if (systolic === null) errors.systolic = "required";
-  else if (systolic < SYSTOLIC.min || systolic > SYSTOLIC.max) errors.systolic = "range";
-
-  if (diastolic === null) errors.diastolic = "required";
-  else if (diastolic < DIASTOLIC.min || diastolic > DIASTOLIC.max) errors.diastolic = "range";
-
-  if (
-    errors.systolic === undefined &&
-    errors.diastolic === undefined &&
-    systolic !== null &&
-    diastolic !== null &&
-    systolic <= diastolic
-  ) {
-    errors.diastolic = "order";
-  }
-
-  return { systolic, diastolic, errors };
-}
 
 interface LogReadingDialogProps {
   onClose: () => void;
@@ -77,7 +40,7 @@ export function LogReadingDialog({ onClose, onSaved }: LogReadingDialogProps) {
 
   const [systolic, setSystolic] = useState("");
   const [diastolic, setDiastolic] = useState("");
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<BpErrors>({});
 
   const mutation = useMutation({
     mutationFn: (reading: NewBloodPressureReading) => logBloodPressureReading(reading),
@@ -87,13 +50,11 @@ export function LogReadingDialog({ onClose, onSaved }: LogReadingDialogProps) {
     },
   });
 
-  function errorText(field: "systolic" | "diastolic"): string | undefined {
+  function errorText(field: BpField): string | undefined {
     const error = errors[field];
     if (error === undefined) return undefined;
-    if (error === "required") return t("errors.required");
-    if (error === "order") return t("errors.order");
-    const range = field === "systolic" ? SYSTOLIC : DIASTOLIC;
-    return t("errors.range", range);
+    const message = bpErrorMessage(field, error);
+    return t(message.key, message.values);
   }
 
   return (
@@ -109,15 +70,12 @@ export function LogReadingDialog({ onClose, onSaved }: LogReadingDialogProps) {
         style={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
-          const result = validate(systolic, diastolic);
-          setErrors(result.errors);
-          if (
-            result.systolic === null ||
-            result.diastolic === null ||
-            Object.keys(result.errors).length > 0
-          ) {
+          const result = validateBloodPressure(systolic, diastolic);
+          if (!result.ok) {
+            setErrors(result.errors);
             return;
           }
+          setErrors({});
           mutation.mutate({
             systolic: result.systolic,
             diastolic: result.diastolic,
