@@ -6,8 +6,8 @@ import { useLocale } from "next-intl";
 import { loadHealthDashboard } from "@/lib/api/health";
 
 export const healthQueryKeys = {
-  /** Every locale's dashboard — invalidate this after a write. */
-  all: ["health", "dashboard"] as const,
+  /** Every Health query (the dashboard in each locale) — invalidate after a write. */
+  all: ["health"] as const,
   dashboard: (locale: "en" | "el") => ["health", "dashboard", locale] as const,
 };
 

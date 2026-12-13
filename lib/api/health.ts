@@ -1,5 +1,13 @@
-import type { HealthDashboard, NewBloodPressureReading } from "@/lib/api/health-contract";
-import { loadMockHealthDashboard, saveMockBloodPressureReading } from "@/lib/api/mock-health";
+import type {
+  BloodPressureCorrection,
+  HealthDashboard,
+  NewBloodPressureReading,
+} from "@/lib/api/health-contract";
+import {
+  loadMockHealthDashboard,
+  saveMockBloodPressureCorrection,
+  saveMockBloodPressureReading,
+} from "@/lib/api/mock-health";
 
 export class HealthUnavailableError extends Error {
   constructor() {
@@ -38,4 +46,18 @@ export function logBloodPressureReading(
     return Promise.reject(new HealthUnavailableError());
   }
   return saveMockBloodPressureReading(reading, signal);
+}
+
+/**
+ * Swap point for US023 "Correct a reading". Same rule as `loadHealthDashboard`. The real
+ * endpoint must keep the original reading in the audit trail (backend + GDPR sign-off).
+ */
+export function correctBloodPressureReading(
+  correction: BloodPressureCorrection,
+  signal?: AbortSignal,
+): Promise<void> {
+  if (process.env.NODE_ENV === "production") {
+    return Promise.reject(new HealthUnavailableError());
+  }
+  return saveMockBloodPressureCorrection(correction, signal);
 }
