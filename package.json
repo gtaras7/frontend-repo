@@ -16,7 +16,7 @@
     "typegen": "next typegen"
   },
   "dependencies": {
-    "next": "^16.3.4",
+    "next": "^16.5.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "next-intl": "^4.14.4",
