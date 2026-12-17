@@ -37,7 +37,7 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "prettier": "^3.10.2",
     "husky": "^9.1.7",
-    "lint-staged": "^17.5.1",
+    "lint-staged": "^17.7.0",
     "@playwright/test": "^1.65.2"
   },
   "lint-staged": {
